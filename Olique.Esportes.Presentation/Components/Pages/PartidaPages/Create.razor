@@ -1,0 +1,51 @@
+﻿@page "/partida/create"
+
+@inject IPartidaService PartidaService
+
+<PageTitle>Create - Partida</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Partida</h2>
+<hr />
+<div class="row">
+    <div class="col-md-6">
+        <EditForm method="post" Model="PartidaDto" OnValidSubmit="AddPartida" FormName="create" Enhance>
+
+            <PartidaFormComponent PartidaDto="PartidaDto" />
+
+            <button type="submit" class="btn btn-primary mt-3">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a href="/partida">Back to List</a>
+</div>
+
+@code {
+    private PartidaDto PartidaDto { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        PartidaDto ??= new()
+        {
+            // Inicializa a lista de detalhes para evitar null reference ao bindar
+            //Detalhes = new List<PartidaDetalheDto> { new(), new() }
+        };
+    }
+
+    private async Task AddPartida()
+    {
+        try
+        {
+            await PartidaService.AdicionarAsync(PartidaDto);
+            NotificationService.Success("Partida cadastrada com sucesso.");
+            NavigationManager.NavigateTo("/partida");
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Error(ex.Message);
+        }
+    }
+}

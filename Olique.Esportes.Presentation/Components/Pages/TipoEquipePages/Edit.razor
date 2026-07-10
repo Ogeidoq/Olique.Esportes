@@ -1,0 +1,66 @@
+﻿@page "/tipoequipe/edit"
+
+@inject ITipoEquipeService TipoEquipeService
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>Tipo de Equipe</h2>
+<hr />
+
+@if (TipoEquipeDto is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm Model="TipoEquipeDto" OnValidSubmit="Update" FormName="edit" Enhance>
+
+                <TipoEquipeFormComponent TipoEquipeDto="@TipoEquipeDto" />
+
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/tipoequipe">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int Cdtipoequipe { get; set; }
+
+    private TipoEquipeDto? TipoEquipeDto;
+
+    protected override async Task OnInitializedAsync()
+    {
+        TipoEquipeDto = await TipoEquipeService.ObterPorIdAsync(Cdtipoequipe);
+
+        if (TipoEquipeDto is null)
+            NavigationManager.NavigateTo("notfound");
+    }
+
+    private async Task Update()
+    {
+        try
+        {
+            if (TipoEquipeDto is null)
+                return;
+
+            await TipoEquipeService.AtualizarAsync(TipoEquipeDto);
+
+            NotificationService.Success("Tipo de Equipe atualizado com sucesso.");
+
+            NavigationManager.NavigateTo("/tipoequipe");
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Error(ex.Message);
+        }
+    }
+}

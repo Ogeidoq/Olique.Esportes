@@ -1,0 +1,43 @@
+﻿<DataAnnotationsValidator />
+<ValidationSummary class="text-danger" role="alert" />
+<div class="mb-3">
+    <span class="text-danger">*</span>
+    <label for="cdpais" class="form-label">País:</label>
+
+    <PaisSelect @bind-Value="SubDivisaoPaisDto.CdPais" />
+
+    <ValidationMessage For="() => SubDivisaoPaisDto.CdPais"
+                       class="text-danger" />
+</div>
+<div class="mb-3">
+    <span class="text-danger">*</span>
+    <label for="nmsubdivisao" class="form-label">Nome SubDivisao:</label>
+    <InputText id="nmsubdivisao" @bind-Value="SubDivisaoPaisDto.NmSubDivisao" class="form-control" aria-required="true" />
+    <ValidationMessage For="() => SubDivisaoPaisDto.NmSubDivisao" class="text-danger" />
+</div>
+<div class="mb-3">
+    <label for="sgsubdivisao" class="form-label">Sigla da SubDivisao:</label>
+    <InputText id="sgsubdivisao" @bind-Value="SubDivisaoPaisDto.SgSubDivisao" class="form-control" />
+    <ValidationMessage For="() => SubDivisaoPaisDto.SgSubDivisao" class="text-danger" />
+</div>
+<div class="mb-3">
+    <span class="text-danger">*</span>
+    <label for="cdtiposubdivisao" class="form-label">Tipo de SubDivisao:</label>
+
+    <TipoSubDivisaoSelect @bind-Value="SubDivisaoPaisDto.CdTipoSubDivisao" />
+
+    <ValidationMessage For="() => SubDivisaoPaisDto.CdTipoSubDivisao"
+                       class="text-danger" />
+</div>
+<div class="mb-3">
+    <span class="text-danger">*</span>
+    <label for="flativo" class="form-label">Status:</label>
+    <InputCheckbox id="flativo" @bind-Value="SubDivisaoPaisDto.FlAtivo" class="form-check-input" aria-required="true" />
+    <ValidationMessage For="() => SubDivisaoPaisDto.FlAtivo" class="text-danger" />
+</div>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public SubDivisaoPaisDto SubDivisaoPaisDto { get; set; } = default!;
+}

@@ -1,0 +1,43 @@
+﻿@inject ITipoSubDivisaoService TipoSubDivisaoService
+
+<select class="form-select"
+        value="@Value"
+        @onchange="OnChange">
+
+    <option value="0">@Placeholder</option>
+
+    @foreach (var tipo in TiposSubDivisao)
+    {
+        <option value="@tipo.CdTipoSubDivisao">
+            @tipo.NmTipoSubDivisao
+        </option>
+    }
+</select>
+
+@code {
+
+    [Parameter]
+    public int Value { get; set; }
+
+    [Parameter]
+    public EventCallback<int> ValueChanged { get; set; }
+
+    [Parameter]
+    public string Placeholder { get; set; } = "Selecione um Tipo de SubDivisão";
+
+    private List<TipoSubDivisaoDto> TiposSubDivisao { get; set; } = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        TiposSubDivisao = (await TipoSubDivisaoService.ObterTodosAsync()).ToList();
+    }
+
+    private async Task OnChange(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var valor))
+        {
+            Value = valor;
+            await ValueChanged.InvokeAsync(valor);
+        }
+    }
+}

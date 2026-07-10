@@ -1,0 +1,69 @@
+﻿@page "/partida/delete"
+
+@inject IPartidaService PartidaService
+
+<PageTitle>Delete - Partida</PageTitle>
+
+<h1>Delete</h1>
+
+<p>Tem certeza de que deseja excluir este registro?</p>
+<div>
+    <h2>Partida</h2>
+    <hr />
+    @if (PartidaDto is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else
+    {
+        <dl class="row">
+            <dt class="col-sm-3">Edição da Competição:</dt>
+            <dd class="col-sm-9">@PartidaDto.CompeticaoEdicao?.NmEdicao</dd>
+
+            <dt class="col-sm-3">Fase / Rodada:</dt>
+            <dd class="col-sm-9">@PartidaDto.Fase?.NmFase @(PartidaDto.NrRodada.HasValue ? $"- {PartidaDto.NrRodada}ª Rodada" : "")</dd>
+
+            <dt class="col-sm-3">Confronto:</dt>
+            <dd class="col-sm-9">@PartidaDto.EquipeMandante?.NmEquipe x @PartidaDto.EquipeVisitante?.NmEquipe</dd>
+
+            <dt class="col-sm-3">Data da Partida:</dt>
+            <dd class="col-sm-9">@(PartidaDto.DtPartida?.ToString("dd/MM/yyyy HH:mm") ?? "-")</dd>
+        </dl>
+
+        <EditForm method="post" Model="PartidaDto" OnValidSubmit="DeletePartida" FormName="delete" Enhance>
+            <button type="submit" class="btn btn-danger" disabled="@(PartidaDto is null)">Delete</button> |
+            <a href="/partida">Back to List</a>
+        </EditForm>
+    }
+</div>
+
+@code {
+    private PartidaDto? PartidaDto;
+
+    [SupplyParameterFromQuery]
+    private int CdPartida { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        PartidaDto = await PartidaService.ObterPorIdAsync(CdPartida);
+
+        if (PartidaDto is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    private async Task DeletePartida()
+    {
+        try
+        {
+            await PartidaService.ExcluirAsync(CdPartida);
+            NotificationService.Success("Partida removida com sucesso.");
+            NavigationManager.NavigateTo("/partida");
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Error(ex.Message);
+        }
+    }
+}

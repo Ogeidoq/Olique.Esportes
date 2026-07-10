@@ -1,0 +1,56 @@
+﻿@page "/fase"
+
+@inject IFaseService FaseService
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="fase/create">Create New</a>
+</p>
+
+<div class="row mb-3">
+    <div class="col-md-4">
+        <input class="form-control"
+               placeholder="Pesquisar fase..."
+               @bind="filtro"
+               @bind:event="oninput" />
+    </div>
+</div>
+
+<QuickGrid Class="table" Items="FasesFiltradas.AsQueryable()" Pagination="pagination">
+    <PropertyColumn Property="fase => fase.NmFase" Title="Fase" Sortable="true" />
+
+    <TemplateColumn Title="Status" Context="fase">
+        @(fase.FlAtivo ? "Sim" : "Não")
+    </TemplateColumn>
+
+    <TemplateColumn Context="fase">
+        <a href="@($"fase/edit?cdfase={fase.CdFase}")">Edit</a> |
+        <a href="@($"fase/details?cdfase={fase.CdFase}")">Details</a> |
+        <a href="@($"fase/delete?cdfase={fase.CdFase}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+<Paginator State="pagination" />
+
+@code {
+    private List<FaseDto> fases = [];
+    private string filtro = "";
+
+    private PaginationState pagination = new()
+    {
+        ItemsPerPage = 10
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        fases = (await FaseService.ObterTodosAsync()).ToList();
+    }
+
+    private IEnumerable<FaseDto> FasesFiltradas =>
+        fases.Where(f =>
+            string.IsNullOrWhiteSpace(filtro) ||
+            f.NmFase.Contains(filtro, StringComparison.OrdinalIgnoreCase));
+}

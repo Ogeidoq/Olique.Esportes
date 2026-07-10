@@ -1,0 +1,73 @@
+﻿<DataAnnotationsValidator />
+<ValidationSummary class="text-danger" role="alert" />
+
+<div class="mb-3">
+    <span class="text-danger">*</span>
+    <label for="cdesporte" class="form-label">Esporte:</label>
+    
+    <EsporteSelect @bind-Value="CompeticaoDto.CdEsporte" />
+    
+    <ValidationMessage For="() => CompeticaoDto.CdEsporte" class="text-danger" />
+</div>
+
+<div class="mb-3">
+    <span class="text-danger">*</span>
+    <label for="cdtipoequipe" class="form-label">Tipo de Equipe:</label>
+
+    <TipoEquipeSelect @bind-Value="CompeticaoDto.CdTipoEquipe" />
+
+    <ValidationMessage For="() => CompeticaoDto.CdTipoEquipe" class="text-danger" />
+</div>
+
+<div class="mb-3">
+    <label for="cdpais" class="form-label">País (Deixe em branco para Internacional):</label>
+
+    <PaisNullableSelect @bind-Value="CompeticaoDto.CdPais" @bind-Value:after="OnPaisChanged" />
+
+    <ValidationMessage For="() => CompeticaoDto.CdPais" class="text-danger" />
+</div>
+
+<div class="mb-3">
+    <label for="cdsubdivisaopais" class="form-label">Subdivisão do País:</label>
+    
+    @if (CompeticaoDto.CdPais > 0)
+    {
+        <SubDivisaoPaisSelect @bind-Value="CompeticaoDto.CdSubDivisaoPais" CdPais="CompeticaoDto.CdPais.Value" />
+    }
+    else
+    {
+        <select class="form-select" disabled>
+            <option>Selecione um país primeiro</option>
+        </select>
+    }
+    
+    <ValidationMessage For="() => CompeticaoDto.CdSubDivisaoPais" class="text-danger" />
+</div>
+
+<div class="mb-3">
+    <span class="text-danger">*</span>
+    <label for="nmcompeticao" class="form-label">Nome da Competição:</label>
+    <InputText id="nmcompeticao" @bind-Value="CompeticaoDto.NmCompeticao" class="form-control" aria-required="true" />
+    <ValidationMessage For="() => CompeticaoDto.NmCompeticao" class="text-danger" />
+</div>
+
+<div class="mb-3">
+    <span class="text-danger">*</span>
+    <label for="flativo" class="form-label">Status:</label>
+    <InputCheckbox id="flativo" @bind-Value="CompeticaoDto.FlAtivo" class="form-check-input" aria-required="true" />
+    <ValidationMessage For="() => CompeticaoDto.FlAtivo" class="text-danger" />
+</div>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public CompeticaoDto CompeticaoDto { get; set; } = default!;
+    
+    private void OnPaisChanged()
+    {
+        // Se o país for resetado ou alterado, a subdivisão antiga perde a validade.
+        CompeticaoDto.CdSubDivisaoPais = null; 
+        
+        StateHasChanged();
+    }
+}

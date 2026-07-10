@@ -1,0 +1,81 @@
+﻿@inject ISubDivisaoPaisService SubDivisaoPaisService
+
+<select class="form-select"
+        value="@Value"
+        @onchange="OnChange">
+
+    <option value="">@Placeholder</option>
+
+    @foreach (var subDivisao in SubDivisoes)
+    {
+        <option value="@subDivisao.CdSubDivisaoPais">
+            @subDivisao.NmSubDivisao @(string.IsNullOrWhiteSpace(subDivisao.SgSubDivisao) ? "" : $"({subDivisao.SgSubDivisao})")
+        </option>
+    }
+</select>
+
+@code {
+
+    [Parameter]
+    public int? Value { get; set; }
+
+    [Parameter]
+    public EventCallback<int?> ValueChanged { get; set; }
+
+    [Parameter]
+    public string Placeholder { get; set; } = "Selecione uma subdivisão";
+
+    [Parameter]
+    public int? CdPais { get; set; }
+
+    private List<SubDivisaoPaisDto> SubDivisoes { get; set; } = new();
+
+    private int? _ultimoCdPais;
+    // protected override async Task OnInitializedAsync()
+    // {
+    //     // Carrega apenas as subdivisões que estão ativas para o combo
+    //     var todas = await SubDivisaoPaisService.ObterTodosAsync();
+    //     SubDivisoes = todas.Where(s => s.FlAtivo).ToList();
+    // }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // Só faz a requisição se o país realmente mudou e for válido
+        if (CdPais != _ultimoCdPais)
+        {
+            _ultimoCdPais = CdPais;
+            await CarregarSubdivisoes();
+        }
+    }
+
+    private async Task CarregarSubdivisoes()
+    {
+        if (CdPais is null || CdPais == 0)
+        {
+            SubDivisoes = new();
+            return;
+        }
+
+        var todas = await SubDivisaoPaisService.ObterPorPaisAsync(CdPais.Value);
+
+        SubDivisoes = todas
+            .Where(s => s.FlAtivo)
+            .ToList();
+    }
+
+    private async Task OnChange(ChangeEventArgs e)
+    {
+        var stringValue = e.Value?.ToString();
+
+        if (int.TryParse(stringValue, out var valor))
+        {
+            Value = valor;
+            await ValueChanged.InvokeAsync(valor);
+        }
+        else
+        {
+            Value = null;
+            await ValueChanged.InvokeAsync(null);
+        }
+    }
+}

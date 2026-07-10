@@ -1,0 +1,49 @@
+﻿@page "/esportes/details"
+
+@inject IEsporteService EsporteService
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Esporte</h2>
+    <hr />
+
+    @if (EsporteDto is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else
+    {
+        <dl class="row">
+            <dt class="col-sm-2">Esporte:</dt>
+            <dd class="col-sm-10">@EsporteDto.NmEsporte</dd>
+
+            <dt class="col-sm-2">Status:</dt>
+            <dd class="col-sm-10">@(EsporteDto.FlAtivo ? "Sim" : "Não")</dd>
+        </dl>
+
+        <div>
+            <a href="@($"/esportes/edit?cdesporte={EsporteDto.CdEsporte}")">Edit</a> |
+            <a href="/esportes">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private EsporteDto? EsporteDto;
+
+    [SupplyParameterFromQuery]
+    private int CdEsporte { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        EsporteDto = await EsporteService.ObterPorIdAsync(CdEsporte);
+
+        if (EsporteDto is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+}

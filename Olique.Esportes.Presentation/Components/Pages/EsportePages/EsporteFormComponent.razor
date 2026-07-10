@@ -1,0 +1,30 @@
+﻿<DataAnnotationsValidator />
+<ValidationSummary class="text-danger" role="alert" />
+
+<div class="mb-3">
+    <span class="text-danger">*</span>
+    <label for="nmesporte" class="form-label">Esporte:</label>
+    <InputText id="nmesporte"
+               @bind-Value="EsporteDto.NmEsporte"
+               class="form-control"
+               aria-required="true" />
+
+    <ValidationMessage For="() => EsporteDto.NmEsporte" class="text-danger" />
+</div>
+
+<div class="mb-3">
+    <span class="text-danger">*</span>
+    <label for="flativo" class="form-label">Status:</label>
+    <InputCheckbox id="flativo"
+                   @bind-Value="EsporteDto.FlAtivo"
+                   class="form-check-input"
+                   aria-required="true" />
+
+    <ValidationMessage For="() => EsporteDto.FlAtivo" class="text-danger" />
+</div>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public EsporteDto EsporteDto { get; set; } = default!;
+}

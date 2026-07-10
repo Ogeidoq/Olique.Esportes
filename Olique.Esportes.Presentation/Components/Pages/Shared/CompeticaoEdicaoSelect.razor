@@ -1,0 +1,48 @@
+﻿@inject ICompeticaoEdicaoService CompeticaoEdicaoService
+
+<select class="form-select"
+        value="@Value"
+        @onchange="OnChange">
+
+    <option value="0">@Placeholder</option>
+
+    @foreach (var competicaoEdicao in CompeticaoEdicoes)
+    {
+        <option value="@competicaoEdicao.CdCompeticaoEdicao">
+            @competicaoEdicao.NmCompeticao - @competicaoEdicao.NmEdicao
+        </option>
+    }
+</select>
+
+@code {
+
+    [Parameter]
+    public int Value { get; set; }
+
+    [Parameter]
+    public EventCallback<int> ValueChanged { get; set; }
+
+    [Parameter]
+    public string Placeholder { get; set; } = "Selecione uma edição";
+
+    private List<CompeticaoEdicaoDto> CompeticaoEdicoes { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        CompeticaoEdicoes = (await CompeticaoEdicaoService.ObterTodosAsync()).ToList();
+    }
+
+    private async Task OnChange(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var valor))
+        {
+            Value = valor;
+            await ValueChanged.InvokeAsync(valor);
+        }
+        else
+        {
+            Value = 0;
+            await ValueChanged.InvokeAsync(0);
+        }
+    }
+}

@@ -1,0 +1,47 @@
+﻿@page "/pais/create"
+
+@inject IPaisService PaisService
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>País</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="PaisDto" OnValidSubmit="AddPais" FormName="create" Enhance>
+            
+            <PaisFormComponent PaisDto="PaisDto" />
+
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/pais">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private PaisDto PaisDto { get; set; } = default!;
+
+    protected override void OnInitialized() => PaisDto ??= new();
+
+    private async Task AddPais()
+    {
+        try
+        {
+            await PaisService.AdicionarAsync(PaisDto);
+
+            NotificationService.Success("País cadastrado com sucesso.");
+
+            NavigationManager.NavigateTo("/pais");
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Error(ex.Message);
+        }
+    }
+}

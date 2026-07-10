@@ -1,0 +1,53 @@
+﻿@page "/esportes/create"
+
+@inject IEsporteService EsporteService
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Esporte</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post"
+                  Model="EsporteDto"
+                  OnValidSubmit="AddEsporte"
+                  FormName="create"
+                  Enhance>
+
+            <EsporteFormComponent EsporteDto="EsporteDto" />
+
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/esportes">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private EsporteDto EsporteDto { get; set; } = default!;
+
+    protected override void OnInitialized()
+        => EsporteDto ??= new();
+
+    private async Task AddEsporte()
+    {
+        try
+        {
+            await EsporteService.AdicionarAsync(EsporteDto);
+
+            NotificationService.Success("Esporte cadastrado com sucesso.");
+
+            NavigationManager.NavigateTo("/esportes");
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Error(ex.Message);
+        }
+    }
+}

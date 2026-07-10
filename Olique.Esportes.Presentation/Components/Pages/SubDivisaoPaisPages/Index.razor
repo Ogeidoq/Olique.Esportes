@@ -1,0 +1,61 @@
+﻿@page "/subdivisaopais"
+
+@inject ISubDivisaoPaisService SubDivisaoPaisService
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="subdivisaopais/create">Create New</a>
+</p>
+
+<div class="row mb-3">
+    <div class="col-md-4">
+        <input class="form-control"
+               placeholder="Pesquisar sub divisão..."
+               @bind="filtro"
+               @bind:event="oninput" />
+    </div>
+</div>
+
+<QuickGrid Class="table" Items="SubDivisaoPaisFiltrados.AsQueryable()" Pagination="pagination">
+    <PropertyColumn Property="subdivisaopais => subdivisaopais.Pais!.NmPais" Title="País" Sortable="true" />
+    <PropertyColumn Property="subdivisaopais => subdivisaopais.NmSubDivisao" Title="Subdivisão" Sortable="true" />
+    <PropertyColumn Property="subdivisaopais => subdivisaopais.SgSubDivisao" Title="Sigla" Sortable="true" />
+    <PropertyColumn Property="subdivisaopais => subdivisaopais.TipoSubDivisao!.NmTipoSubDivisao" Title="Tipo Subdivisão" Sortable="true" />
+    <TemplateColumn Title="Status" Context="subdivisaopais">
+        @(subdivisaopais.FlAtivo ? "Sim" : "Não")
+    </TemplateColumn>
+
+    <TemplateColumn Context="subdivisaopais">
+        <a href="@($"subdivisaopais/edit/{subdivisaopais.CdSubDivisaoPais}")">Edit</a> |
+        <a href="@($"subdivisaopais/details?cdsubdivisaopais={subdivisaopais.CdSubDivisaoPais}")">Details</a> |
+        <a href="@($"subdivisaopais/delete?cdsubdivisaopais={subdivisaopais.CdSubDivisaoPais}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+<Paginator State="pagination" />
+
+@code {
+    private List<SubDivisaoPaisDto> subDivisaoPaisDto = [];
+    private string filtro = "";
+
+    private PaginationState pagination = new PaginationState
+    {
+        ItemsPerPage = 10
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        subDivisaoPaisDto = (await SubDivisaoPaisService.ObterTodosAsync()).ToList();
+    }
+
+    private IEnumerable<SubDivisaoPaisDto> SubDivisaoPaisFiltrados =>
+        subDivisaoPaisDto.Where(p =>
+            string.IsNullOrWhiteSpace(filtro) ||
+            p.NmSubDivisao.Contains(filtro, StringComparison.OrdinalIgnoreCase) ||
+            p.SgSubDivisao.Contains(filtro, StringComparison.OrdinalIgnoreCase) ||
+            p.Pais!.NmPais.Contains(filtro, StringComparison.OrdinalIgnoreCase)
+        );
+}

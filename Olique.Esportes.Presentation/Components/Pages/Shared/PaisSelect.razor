@@ -1,0 +1,48 @@
+﻿@inject IPaisService PaisService
+
+<select class="form-select"
+        value="@Value"
+        @onchange="OnChange">
+
+    <option value="0">@Placeholder</option>
+
+    @foreach (var pais in Paises)
+    {
+        <option value="@pais.CdPais">
+            @pais.NmPais (@pais.SgPais)
+        </option>
+    }
+</select>
+
+@code {
+
+    [Parameter]
+    public int Value { get; set; }
+
+    [Parameter]
+    public EventCallback<int> ValueChanged { get; set; }
+
+    [Parameter]
+    public string Placeholder { get; set; } = "Selecione um país";
+
+    private List<PaisDto> Paises { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        Paises = (await PaisService.ObterTodosAsync()).ToList();
+    }
+
+    private async Task OnChange(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var valor))
+        {
+            Value = valor;
+            await ValueChanged.InvokeAsync(valor);
+        }
+        else
+        {
+            Value = 0;
+            await ValueChanged.InvokeAsync(0);
+        }
+    }
+}

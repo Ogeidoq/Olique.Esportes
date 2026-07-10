@@ -1,0 +1,72 @@
+﻿@page "/fase/edit"
+
+@inject IFaseService FaseService
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>Fase</h2>
+<hr />
+
+@if (FaseDto is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post"
+                      Model="FaseDto"
+                      OnValidSubmit="UpdateFase"
+                      FormName="edit"
+                      Enhance>
+
+                <FaseFormComponent FaseDto="FaseDto" />
+
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/fase">Back to List</a>
+</div>
+
+@code {
+
+    [SupplyParameterFromQuery]
+    private int CdFase { get; set; }
+
+    [SupplyParameterFromForm]
+    private FaseDto? FaseDto { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        FaseDto = await FaseService.ObterPorIdAsync(CdFase);
+
+        if (FaseDto is null)
+            NavigationManager.NavigateTo("notfound");
+    }
+
+    private async Task UpdateFase()
+    {
+        try
+        {
+            if (FaseDto is null)
+                return;
+
+            await FaseService.AtualizarAsync(FaseDto);
+
+            NotificationService.Success("Fase atualizada com sucesso.");
+
+            NavigationManager.NavigateTo("/fase");
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Error(ex.Message);
+        }
+    }
+}

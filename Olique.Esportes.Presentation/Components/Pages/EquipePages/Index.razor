@@ -1,0 +1,67 @@
+﻿@page "/equipe"
+
+@inject IEquipeService EquipeService
+
+<PageTitle>Index - Equipes</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="equipe/create">Create New</a>
+</p>
+
+<div class="row mb-3">
+    <div class="col-md-4">
+        <input class="form-control"
+               placeholder="Pesquisar equipe..."
+               @bind="filtro"
+               @bind:event="oninput" />
+    </div>
+</div>
+
+<QuickGrid Class="table" Items="EquipesFiltradas.AsQueryable()" Pagination="pagination">
+    <PropertyColumn Property="equipe => equipe.NmEquipe" Title="Equipe" Sortable="true" />
+    <PropertyColumn Property="equipe => equipe.SgEquipe" Title="Sigla" Sortable="true" />
+    <PropertyColumn Property="equipe => equipe.TipoEquipe!.NmTipoEquipe" Title="Tipo Equipe" Sortable="true" />
+    <PropertyColumn Property="equipe => equipe.Pais!.NmPais" Title="País" Sortable="true" />
+    @* <PropertyColumn Property="equipe => equipe.SubDivisaoPais!.NmSubDivisao" Title="Subdivisão" Sortable="true" /> *@
+    <TemplateColumn Title="Subdivisão" Context="equipe" Sortable="true">
+        @(equipe.SubDivisaoPais?.NmSubDivisao ?? "-")
+    </TemplateColumn>
+    <PropertyColumn Property="equipe => equipe.DtFundacao" Title="Fundação" Format="dd/MM/yyyy" Sortable="true" />
+
+    <TemplateColumn Title="Status" Context="equipe">
+        @(equipe.FlAtivo ? "Sim" : "Não")
+    </TemplateColumn>
+
+    <TemplateColumn Context="equipe">
+        <a href="@($"equipe/edit/{equipe.CdEquipe}")">Edit</a> |
+        <a href="@($"equipe/details?cdequipe={equipe.CdEquipe}")">Details</a> |
+        <a href="@($"equipe/delete?cdequipe={equipe.CdEquipe}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+<Paginator State="pagination" />
+
+@code {
+    private List<EquipeDto> equipeDto = [];
+    private string filtro = "";
+
+    private PaginationState pagination = new PaginationState
+    {
+        ItemsPerPage = 10
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        equipeDto = (await EquipeService.ObterTodosAsync()).ToList();
+    }
+
+    private IEnumerable<EquipeDto> EquipesFiltradas =>
+        equipeDto.Where(e =>
+            string.IsNullOrWhiteSpace(filtro) ||
+            e.NmEquipe.Contains(filtro, StringComparison.OrdinalIgnoreCase) ||
+            (e.SgEquipe != null && e.SgEquipe.Contains(filtro, StringComparison.OrdinalIgnoreCase)) ||
+            e.Pais!.NmPais.Contains(filtro, StringComparison.OrdinalIgnoreCase)
+        );
+}

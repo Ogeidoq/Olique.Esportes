@@ -1,0 +1,73 @@
+﻿@page "/esportes/edit"
+
+@inject IEsporteService EsporteService
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>Esporte</h2>
+<hr />
+
+@if (EsporteDto is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post"
+                      Model="EsporteDto"
+                      OnValidSubmit="UpdateEsporte"
+                      FormName="edit"
+                      Enhance>
+
+                <EsporteFormComponent EsporteDto="@EsporteDto" />
+
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/esportes">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int CdEsporte { get; set; }
+
+    [SupplyParameterFromForm]
+    private EsporteDto? EsporteDto { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        EsporteDto = await EsporteService.ObterPorIdAsync(CdEsporte);
+
+        if (EsporteDto is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    private async Task UpdateEsporte()
+    {
+        try
+        {
+            if (EsporteDto is null)
+                return;
+
+            await EsporteService.AtualizarAsync(EsporteDto);
+
+            NotificationService.Success("Esporte atualizado com sucesso.");
+
+            NavigationManager.NavigateTo("/esportes");
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Error(ex.Message);
+        }
+    }
+}

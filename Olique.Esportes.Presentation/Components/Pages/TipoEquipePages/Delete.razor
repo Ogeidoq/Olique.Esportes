@@ -1,0 +1,57 @@
+﻿@page "/tipoequipe/delete"
+
+@inject ITipoEquipeService TipoEquipeService
+
+<PageTitle>Delete</PageTitle>
+
+<h1>Delete</h1>
+
+<p>Tem certeza que deseja excluir este registro?</p>
+
+@if (TipoEquipeDto is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <dl class="row">
+        <dt class="col-sm-2">Tipo de Equipe</dt>
+        <dd class="col-sm-10">@TipoEquipeDto.NmTipoEquipe</dd>
+    </dl>
+
+    <EditForm Model="TipoEquipeDto" OnValidSubmit="DeleteTipoEquipe">
+        <button class="btn btn-danger">Delete</button> |
+        <a href="/tipoequipe">Back to List</a>
+    </EditForm>
+}
+
+@code {
+    [SupplyParameterFromQuery]
+    private int Cdtipoequipe { get; set; }
+
+    private TipoEquipeDto? TipoEquipeDto;
+
+    protected override async Task OnInitializedAsync()
+    {
+        TipoEquipeDto = await TipoEquipeService.ObterPorIdAsync(Cdtipoequipe);
+
+        if (TipoEquipeDto is null)
+            NavigationManager.NavigateTo("notfound");
+    }
+
+    private async Task DeleteTipoEquipe()
+    {
+        try
+        {
+            await TipoEquipeService.ExcluirAsync(Cdtipoequipe);
+
+            NotificationService.Success("Tipo de Equipe removido com sucesso.");
+
+            NavigationManager.NavigateTo("/tipoequipe");
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Error(ex.Message);
+        }
+    }
+}

@@ -1,0 +1,53 @@
+﻿@page "/fase/create"
+
+@inject IFaseService FaseService
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Fase</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post"
+                  Model="FaseDto"
+                  OnValidSubmit="AddFase"
+                  FormName="create"
+                  Enhance>
+
+            <FaseFormComponent FaseDto="FaseDto" />
+
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/fase">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private FaseDto FaseDto { get; set; } = default!;
+
+    protected override void OnInitialized()
+        => FaseDto ??= new();
+
+    private async Task AddFase()
+    {
+        try
+        {
+            await FaseService.AdicionarAsync(FaseDto);
+
+            NotificationService.Success("Fase cadastrada com sucesso.");
+
+            NavigationManager.NavigateTo("/fase");
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Error(ex.Message);
+        }
+    }
+}

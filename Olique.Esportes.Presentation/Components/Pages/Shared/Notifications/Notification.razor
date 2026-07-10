@@ -1,0 +1,72 @@
+﻿@implements IDisposable
+
+@inject NotificationService NotificationService
+
+@if (Visible)
+{
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+
+        <div class="toast show">
+
+            <div class="@CssClass text-white p-3 rounded">
+
+                <strong>@Title</strong>
+
+                <hr />
+
+                @Message
+
+            </div>
+
+        </div>
+
+    </div>
+}
+
+@code {
+
+    private bool Visible;
+
+    private string Title = "";
+
+    private string Message = "";
+
+    private string CssClass = "";
+
+    protected override void OnInitialized()
+    {
+        NotificationService.OnNotify += ShowNotification;
+    }
+
+    private async void ShowNotification(NotificationMessage notification)
+    {
+        Title = notification.Title;
+        Message = notification.Message;
+
+        CssClass = notification.Type switch
+        {
+            NotificationType.Success => "bg-success",
+            NotificationType.Error => "bg-danger",
+            NotificationType.Warning => "bg-warning text-dark",
+            NotificationType.Info => "bg-info",
+
+            _ => "bg-primary"
+        };
+
+        Visible = true;
+
+        await InvokeAsync(StateHasChanged);
+
+        await Task.Delay(4000);
+
+        Visible = false;
+
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        NotificationService.OnNotify -= ShowNotification;
+    }
+
+}

@@ -1,0 +1,62 @@
+﻿@page "/partida"
+
+@inject IPartidaService PartidaService
+
+<PageTitle>Index - Partidas</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="partida/create">Create New</a>
+</p>
+
+<div class="row mb-3">
+    <div class="col-md-4">
+        <input class="form-control"
+               placeholder="Pesquisar por equipe..."
+               @bind="filtro"
+               @bind:event="oninput" />
+    </div>
+</div>
+
+<QuickGrid Class="table" Items="PartidasFiltradas.AsQueryable()" Pagination="pagination">
+    <PropertyColumn Property="p => p.CompeticaoEdicao!.NmEdicao" Title="Edição/Competição" Sortable="true" />
+    <PropertyColumn Property="p => p.Fase!.NmFase" Title="Fase" Sortable="true" />
+    <TemplateColumn Title="Confronto" Sortable="true">
+        @context.EquipeMandante!.NmEquipe <strong>@context.NrGolsMandante</strong> x <strong>@context.NrGolsVisitante</strong> @context.EquipeVisitante!.NmEquipe
+    </TemplateColumn>
+    <PropertyColumn Property="p => p.DtPartida" Title="Data" Format="dd/MM/yyyy HH:mm" Sortable="true" />
+    <TemplateColumn Title="Status">
+        @(context.FlEncerrada ? "Encerrada" : "Agendada")
+    </TemplateColumn>
+
+    <TemplateColumn Context="p">
+        <a href="@($"partida/edit/{p.CdPartida}")">Edit</a> |
+        <a href="@($"partida/details?cdpartida={p.CdPartida}")">Details</a> |
+        <a href="@($"partida/delete?cdpartida={p.CdPartida}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+<Paginator State="pagination" />
+
+@code {
+    private List<PartidaDto> partidaDto = [];
+    private string filtro = "";
+
+    private PaginationState pagination = new PaginationState
+    {
+        ItemsPerPage = 10
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        partidaDto = (await PartidaService.ObterTodosAsync()).ToList();
+    }
+
+    private IEnumerable<PartidaDto> PartidasFiltradas =>
+        partidaDto.Where(p =>
+            string.IsNullOrWhiteSpace(filtro) ||
+            (p.EquipeMandante != null && p.EquipeMandante.NmEquipe.Contains(filtro, StringComparison.OrdinalIgnoreCase)) ||
+            (p.EquipeVisitante != null && p.EquipeVisitante.NmEquipe.Contains(filtro, StringComparison.OrdinalIgnoreCase))
+        );
+}

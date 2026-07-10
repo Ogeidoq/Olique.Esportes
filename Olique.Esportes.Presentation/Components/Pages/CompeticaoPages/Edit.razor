@@ -1,0 +1,64 @@
+﻿@page "/competicao/edit/{id:int}"
+
+@inject ICompeticaoService CompeticaoService
+
+<PageTitle>Edit - Competicao</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>Competição</h2>
+<hr />
+@if (CompeticaoDto is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="CompeticaoDto" OnValidSubmit="UpdateCompeticao">
+
+                <CompeticaoFormComponent CompeticaoDto="CompeticaoDto" />
+
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/competicao">Back to List</a>
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private CompeticaoDto CompeticaoDto { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        CompeticaoDto ??= (await CompeticaoService.ObterPorIdAsync(Id))!;
+
+        if (CompeticaoDto is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    private async Task UpdateCompeticao()
+    {
+        try
+        {
+            await CompeticaoService.AtualizarAsync(CompeticaoDto);
+
+            NotificationService.Success("Competição atualizada com sucesso.");
+
+            NavigationManager.NavigateTo("/competicao");
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Error(ex.Message);
+        }
+    }
+}

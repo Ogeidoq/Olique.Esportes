@@ -1,0 +1,43 @@
+﻿<DataAnnotationsValidator />
+<ValidationSummary class="text-danger" role="alert" />
+
+<div class="mb-3">
+    <span class="text-danger">*</span>
+    <label for="cdcompeticao" class="form-label">Competição:</label>
+    
+    <CompeticaoSelect @bind-Value="CompeticaoEdicaoDto.CdCompeticao" />
+    
+    <ValidationMessage For="() => CompeticaoEdicaoDto.CdCompeticao" class="text-danger" />
+</div>
+
+<div class="mb-3">
+    <span class="text-danger">*</span>
+    <label for="nmedicao" class="form-label">Nome da Edição:</label>
+    <InputText id="nmedicao" @bind-Value="CompeticaoEdicaoDto.NmEdicao" class="form-control" aria-required="true" />
+    <ValidationMessage For="() => CompeticaoEdicaoDto.NmEdicao" class="text-danger" />
+</div>
+
+<div class="mb-3">
+    <label for="dtinicio" class="form-label">Data de Início:</label>
+    <InputDate id="dtinicio" @bind-Value="CompeticaoEdicaoDto.DtInicio" class="form-control" />
+    <ValidationMessage For="() => CompeticaoEdicaoDto.DtInicio" class="text-danger" />
+</div>
+
+<div class="mb-3">
+    <label for="dtfim" class="form-label">Data de Fim:</label>
+    <InputDate id="dtfim" @bind-Value="CompeticaoEdicaoDto.DtFim" class="form-control" />
+    <ValidationMessage For="() => CompeticaoEdicaoDto.DtFim" class="text-danger" />
+</div>
+
+<div class="mb-3">
+    <span class="text-danger">*</span>
+    <label for="flencerrado" class="form-label">Encerrado:</label>
+    <InputCheckbox id="flencerrado" @bind-Value="CompeticaoEdicaoDto.FlEncerrado" class="form-check-input" aria-required="true" />
+    <ValidationMessage For="() => CompeticaoEdicaoDto.FlEncerrado" class="text-danger" />
+</div>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public CompeticaoEdicaoDto CompeticaoEdicaoDto { get; set; } = default!;
+}

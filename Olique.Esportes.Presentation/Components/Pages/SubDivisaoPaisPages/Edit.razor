@@ -1,0 +1,78 @@
+﻿@page "/subdivisaopais/edit/{id:int}"
+
+@inject ISubDivisaoPaisService SubDivisaoPaisService
+@inject IPaisService PaisService
+@inject ITipoSubDivisaoService TipoSubDivisaoService
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>SubDivisao País</h2>
+<hr />
+@if (SubDivisaoPaisDto is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="SubDivisaoPaisDto" OnValidSubmit="UpdateSubDivisaoPais">
+
+                <SubDivisaoPaisForm SubDivisaoPaisDto="SubDivisaoPaisDto" />
+
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/subdivisaopais">Back to List</a>
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private SubDivisaoPaisDto SubDivisaoPaisDto { get; set; } = default!;
+
+    private List<PaisDto> PaisesDto { get; set; } = new();
+
+    private List<TipoSubDivisaoDto> TipoSubDivisaoDto { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        PaisesDto ??= new();
+        TipoSubDivisaoDto ??= new();
+
+        PaisesDto = (await PaisService.ObterTodosAsync()).ToList();
+        TipoSubDivisaoDto = (await TipoSubDivisaoService.ObterTodosAsync()).ToList();
+
+        SubDivisaoPaisDto ??= (await SubDivisaoPaisService.ObterPorIdAsync(Id))!;
+
+        if (SubDivisaoPaisDto is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    private async Task UpdateSubDivisaoPais()
+    {
+        try
+        {
+            await SubDivisaoPaisService.AtualizarAsync(SubDivisaoPaisDto);
+
+            NotificationService.Success("Sub divisão atualizado com sucesso.");
+
+            NavigationManager.NavigateTo("/subdivisaopais");
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Error(ex.Message);
+        }
+        
+
+    }
+}

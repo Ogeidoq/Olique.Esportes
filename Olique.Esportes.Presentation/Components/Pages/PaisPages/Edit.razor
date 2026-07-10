@@ -1,0 +1,67 @@
+﻿@page "/pais/edit"
+
+@inject IPaisService PaisService
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>País</h2>
+<hr />
+@if (PaisDto is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="PaisDto" OnValidSubmit="UpdatePais" FormName="edit" Enhance>
+
+                <PaisFormComponent PaisDto="@PaisDto" />
+
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/pais">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int CdPais { get; set; }
+
+    [SupplyParameterFromForm]
+    private PaisDto? PaisDto { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        PaisDto = await PaisService.ObterPorIdAsync(CdPais);
+        if (PaisDto is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    private async Task UpdatePais()
+    {
+        try
+        {
+            if (PaisDto is null)
+                return;
+
+            await PaisService.AtualizarAsync(PaisDto);
+
+            NotificationService.Success("País atualizado com sucesso.");
+
+            NavigationManager.NavigateTo("/pais");
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Error(ex.Message);
+        }
+    }
+}

@@ -1,0 +1,82 @@
+﻿@page "/competicao/delete"
+
+@inject ICompeticaoService CompeticaoService
+
+<PageTitle>Delete - Competicao</PageTitle>
+
+<h1>Delete</h1>
+
+<p>Tem certeza de que deseja excluir este registro?</p>
+<div>
+    <h2>Competição</h2>
+    <hr />
+    @if (CompeticaoDto is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else
+    {
+        <dl class="row">
+            <dt class="col-sm-3">Nome da Competição:</dt>
+            <dd class="col-sm-9">@CompeticaoDto.NmCompeticao</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-3">Esporte:</dt>
+            <dd class="col-sm-9">@CompeticaoDto.Esporte!.NmEsporte</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-3">Tipo de Equipe:</dt>
+            <dd class="col-sm-9">@CompeticaoDto.TipoEquipe!.NmTipoEquipe</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-3">País:</dt>
+            <dd class="col-sm-9">@(CompeticaoDto.Pais?.NmPais ?? "Internacional")</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-3">Subdivisão:</dt>
+            <dd class="col-sm-9">@(CompeticaoDto.SubDivisaoPais?.NmSubDivisao ?? "-")</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-3">Status:</dt>
+            <dd class="col-sm-9">@(CompeticaoDto.FlAtivo ? "Ativo" : "Inativo")</dd>
+        </dl>
+
+        <EditForm method="post" Model="CompeticaoDto" OnValidSubmit="DeleteCompeticao" FormName="delete" Enhance>
+            <button type="submit" class="btn btn-danger" disabled="@(CompeticaoDto is null)">Delete</button> |
+            <a href="/competicao">Back to List</a>
+        </EditForm>
+    }
+</div>
+
+@code {
+    private CompeticaoDto? CompeticaoDto;
+
+    [SupplyParameterFromQuery]
+    private int CdCompeticao { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        CompeticaoDto = await CompeticaoService.ObterPorIdAsync(CdCompeticao);
+
+        if (CompeticaoDto is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    private async Task DeleteCompeticao()
+    {
+        try
+        {
+            await CompeticaoService.ExcluirAsync(CdCompeticao);
+
+            NotificationService.Success("Competição removida com sucesso.");
+
+            NavigationManager.NavigateTo("/competicao");
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Error(ex.Message);
+        }
+    }
+}

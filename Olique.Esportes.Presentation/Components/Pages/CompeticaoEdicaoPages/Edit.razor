@@ -1,0 +1,64 @@
+﻿@page "/competicao-edicao/edit/{id:int}"
+
+@inject ICompeticaoEdicaoService CompeticaoEdicaoService
+
+<PageTitle>Edit - Edição de Competição</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>Edição de Competição</h2>
+<hr />
+@if (CompeticaoEdicaoDto is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="CompeticaoEdicaoDto" OnValidSubmit="UpdateEdicao">
+
+                <CompeticaoEdicaoFormComponent CompeticaoEdicaoDto="CompeticaoEdicaoDto" />
+
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/competicao-edicao">Back to List</a>
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private CompeticaoEdicaoDto CompeticaoEdicaoDto { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        CompeticaoEdicaoDto ??= (await CompeticaoEdicaoService.ObterPorIdAsync(Id))!;
+
+        if (CompeticaoEdicaoDto is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    private async Task UpdateEdicao()
+    {
+        try
+        {
+            await CompeticaoEdicaoService.AtualizarAsync(CompeticaoEdicaoDto);
+
+            NotificationService.Success("Edição atualizada com sucesso.");
+
+            NavigationManager.NavigateTo("/competicao-edicao");
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Error(ex.Message);
+        }
+    }
+}

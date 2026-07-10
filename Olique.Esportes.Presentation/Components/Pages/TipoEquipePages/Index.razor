@@ -1,0 +1,53 @@
+﻿@page "/tipoequipe"
+
+@inject ITipoEquipeService TipoEquipeService
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="tipoequipe/create">Create New</a>
+</p>
+
+<div class="row mb-3">
+    <div class="col-md-4">
+        <input class="form-control"
+               placeholder="Pesquisar tipo de equipe..."
+               @bind="filtro"
+               @bind:event="oninput" />
+    </div>
+</div>
+
+<QuickGrid Class="table" Items="TiposFiltrados.AsQueryable()" Pagination="pagination">
+    <PropertyColumn Property="t => t.NmTipoEquipe" Title="Tipo de Equipe" Sortable="true" />
+
+    <TemplateColumn Context="t">
+        <a href="@($"tipoequipe/edit?cdtipoequipe={t.CdTipoEquipe}")">Edit</a> |
+        <a href="@($"tipoequipe/details?cdtipoequipe={t.CdTipoEquipe}")">Details</a> |
+        <a href="@($"tipoequipe/delete?cdtipoequipe={t.CdTipoEquipe}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+<Paginator State="pagination" />
+
+@code {
+    private List<TipoEquipeDto> tipos = [];
+    private string filtro = "";
+
+    private PaginationState pagination = new PaginationState
+    {
+        ItemsPerPage = 10
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        tipos = (await TipoEquipeService.ObterTodosAsync()).ToList();
+    }
+
+    private IEnumerable<TipoEquipeDto> TiposFiltrados =>
+        tipos.Where(t =>
+            string.IsNullOrWhiteSpace(filtro) ||
+            t.NmTipoEquipe.Contains(filtro, StringComparison.OrdinalIgnoreCase)
+        );
+}

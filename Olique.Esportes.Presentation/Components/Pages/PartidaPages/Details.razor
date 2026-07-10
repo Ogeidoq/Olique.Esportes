@@ -1,0 +1,92 @@
+﻿@page "/partida/details"
+
+@inject IPartidaService PartidaService
+
+<PageTitle>Details - Partida</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Partida</h2>
+    <hr />
+    @if (PartidaDto is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else
+    {
+        <div class="card mb-4 text-center bg-light">
+            <div class="card-body">
+                <h5>@PartidaDto.CompeticaoEdicao?.NmEdicao - @PartidaDto.Fase?.NmFase</h5>
+                <p class="text-muted">@(PartidaDto.DtPartida?.ToString("dd/MM/yyyy HH:mm") ?? "Data não definida") @(string.IsNullOrEmpty(PartidaDto.NmGrupo) ? "" : $" - Grupo {PartidaDto.NmGrupo}")</p>
+                <div class="row align-items-center justify-content-center">
+                    <div class="col-md-4 text-end"><h3>@PartidaDto.EquipeMandante?.NmEquipe</h3></div>
+                    <div class="col-md-2">
+                        <h2>@PartidaDto.NrGolsMandante x @PartidaDto.NrGolsVisitante</h2>
+                        @if (PartidaDto.FlHouveProrrogacao)
+                        {
+                            <small class="text-muted d-block">(Pro: @PartidaDto.NrGolsProrrogacaoMandante x @PartidaDto.NrGolsProrrogacaoVisitante)</small>
+                        }
+                        @if (PartidaDto.FlHouvePenaltis)
+                        {
+                            <small class="text-muted d-block">(Pen: @PartidaDto.NrPenaltisMandante x @PartidaDto.NrPenaltisVisitante)</small>
+                        }
+                    </div>
+                    <div class="col-md-4 text-start"><h3>@PartidaDto.EquipeVisitante?.NmEquipe</h3></div>
+                </div>
+                <span class="badge @(PartidaDto.FlEncerrada ? "bg-success" : "bg-warning") mt-2">
+                    @(PartidaDto.FlEncerrada ? "Encerrada" : "Em andamento / Agendada")
+                </span>
+            </div>
+        </div>
+
+        @if (PartidaDto.Detalhes != null && PartidaDto.Detalhes.Any())
+        {
+            <h4>Estatísticas da Partida</h4>
+            <table class="table table-bordered text-center">
+                <thead>
+                    <tr>
+                        <th style="width: 40%">@PartidaDto.EquipeMandante?.NmEquipe</th>
+                        <th style="width: 20%">Critério</th>
+                        <th style="width: 40%">@PartidaDto.EquipeVisitante?.NmEquipe</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        var mandanteDet = PartidaDto.Detalhes.FirstOrDefault(d => d.CdEquipe == PartidaDto.CdEquipeMandante) ?? new PartidaDetalheDto();
+                        var visitanteDet = PartidaDto.Detalhes.FirstOrDefault(d => d.CdEquipe == PartidaDto.CdEquipeVisitante) ?? new PartidaDetalheDto();
+                    }
+                    <tr><td>@mandanteDet.PcPosse%</td><td>Posse de Bola</td><td>@visitanteDet.PcPosse%</td></tr>
+                    <tr><td>@mandanteDet.NrChutes (@mandanteDet.NrChutesGol no gol)</td><td>Finalizações</td><td>@visitanteDet.NrChutes (@visitanteDet.NrChutesGol no gol)</td></tr>
+                    <tr><td>@mandanteDet.NrFaltas</td><td>Faltas</td><td>@visitanteDet.NrFaltas</td></tr>
+                    <tr><td>@mandanteDet.NrCartaoAmarelo</td><td>Cartões Amarelos</td><td>@visitanteDet.NrCartaoAmarelo</td></tr>
+                    <tr><td>@mandanteDet.NrCartaoVermelho</td><td>Cartões Vermelhos</td><td>@visitanteDet.NrCartaoVermelho</td></tr>
+                    <tr><td>@mandanteDet.NrEscanteios</td><td>Escanteios</td><td>@visitanteDet.NrEscanteios</td></tr>
+                    <tr><td>@mandanteDet.NrImpedimentos</td><td>Impedimentos</td><td>@visitanteDet.NrImpedimentos</td></tr>
+                </tbody>
+            </table>
+        }
+
+        <div class="mt-3">
+            <a href="@($"/partida/edit/{PartidaDto.CdPartida}")" class="btn btn-warning">Edit</a> |
+            <a href="/partida">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private PartidaDto? PartidaDto;
+
+    [SupplyParameterFromQuery]
+    private int CdPartida { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        PartidaDto = await PartidaService.ObterPorIdAsync(CdPartida);
+
+        if (PartidaDto is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+}

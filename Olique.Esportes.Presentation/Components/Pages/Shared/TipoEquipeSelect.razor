@@ -1,0 +1,43 @@
+﻿@inject ITipoEquipeService TipoEquipeService
+
+<select class="form-select"
+        value="@Value"
+        @onchange="OnChange">
+
+    <option value="0">@Placeholder</option>
+
+    @foreach (var tipo in TiposEquipe)
+    {
+        <option value="@tipo.CdTipoEquipe">
+            @tipo.NmTipoEquipe
+        </option>
+    }
+</select>
+
+@code {
+
+    [Parameter]
+    public int Value { get; set; }
+
+    [Parameter]
+    public EventCallback<int> ValueChanged { get; set; }
+
+    [Parameter]
+    public string Placeholder { get; set; } = "Selecione um tipo de equipe";
+
+    private List<TipoEquipeDto> TiposEquipe { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        TiposEquipe = (await TipoEquipeService.ObterTodosAsync()).ToList();
+    }
+
+    private async Task OnChange(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var valor))
+        {
+            Value = valor;
+            await ValueChanged.InvokeAsync(valor);
+        }
+    }
+}

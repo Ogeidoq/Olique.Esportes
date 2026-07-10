@@ -1,0 +1,34 @@
+﻿<DataAnnotationsValidator />
+
+<ValidationSummary class="text-danger" role="alert" />
+
+<div class="mb-3">
+    <span class="text-danger">*</span>
+    <label for="nmfase" class="form-label">Fase:</label>
+
+    <InputText id="nmfase"
+               @bind-Value="FaseDto.NmFase"
+               class="form-control"
+               aria-required="true" />
+
+    <ValidationMessage For="() => FaseDto.NmFase" class="text-danger" />
+</div>
+
+<div class="mb-3">
+    <span class="text-danger">*</span>
+    <label for="flativo" class="form-label">Status:</label>
+
+    <InputCheckbox id="flativo"
+                   @bind-Value="FaseDto.FlAtivo"
+                   class="form-check-input"
+                   aria-required="true" />
+
+    <ValidationMessage For="() => FaseDto.FlAtivo" class="text-danger" />
+</div>
+
+@code {
+
+    [Parameter]
+    [EditorRequired]
+    public FaseDto FaseDto { get; set; } = default!;
+}

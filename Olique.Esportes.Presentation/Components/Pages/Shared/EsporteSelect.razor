@@ -1,0 +1,48 @@
+﻿@inject IEsporteService EsporteService
+
+<select class="form-select"
+        value="@Value"
+        @onchange="OnChange">
+
+    <option value="0">@Placeholder</option>
+
+    @foreach (var esporte in Esportes)
+    {
+        <option value="@esporte.CdEsporte">
+            @esporte.NmEsporte
+        </option>
+    }
+</select>
+
+@code {
+
+    [Parameter]
+    public int Value { get; set; }
+
+    [Parameter]
+    public EventCallback<int> ValueChanged { get; set; }
+
+    [Parameter]
+    public string Placeholder { get; set; } = "Selecione um esporte";
+
+    private List<EsporteDto> Esportes { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        Esportes = (await EsporteService.ObterTodosAsync()).ToList();
+    }
+
+    private async Task OnChange(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var valor))
+        {
+            Value = valor;
+            await ValueChanged.InvokeAsync(valor);
+        }
+        else
+        {
+            Value = 0;
+            await ValueChanged.InvokeAsync(0);
+        }
+    }
+}

@@ -1,0 +1,277 @@
+﻿<DataAnnotationsValidator />
+<ValidationSummary class="text-danger" role="alert" />
+
+<div class="mb-3">
+    <span class="text-danger">*</span>
+    <label class="form-label">Edição da Competição:</label>
+    <CompeticaoEdicaoSelect @bind-Value="PartidaDto.CdCompeticaoEdicao" />
+    <ValidationMessage For="() => PartidaDto.CdCompeticaoEdicao" class="text-danger" />
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <span class="text-danger">*</span>
+        <label class="form-label">Fase:</label>
+        <FaseSelect @bind-Value="PartidaDto.CdFase" />
+        <ValidationMessage For="() => PartidaDto.CdFase" class="text-danger" />
+    </div>
+    <div class="col-md-3 mb-3">
+        <label class="form-label">Rodada:</label>
+        <InputNumber @bind-Value="PartidaDto.NrRodada" class="form-control" />
+        <ValidationMessage For="() => PartidaDto.NrRodada" class="text-danger" />
+    </div>
+    <div class="col-md-3 mb-3">
+        <label class="form-label">Grupo:</label>
+        <InputText @bind-Value="PartidaDto.NmGrupo" class="form-control" />
+        <ValidationMessage For="() => PartidaDto.NmGrupo" class="text-danger" />
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <span class="text-danger">*</span>
+        <label class="form-label">Equipe Mandante:</label>
+        <EquipeSelect @bind-Value="PartidaDto.CdEquipeMandante" @bind-Value:after="AtualizarEquipesDetalhes" />
+        <ValidationMessage For="() => PartidaDto.CdEquipeMandante" class="text-danger" />
+    </div>
+    <div class="col-md-6 mb-3">
+        <span class="text-danger">*</span>
+        <label class="form-label">Equipe Visitante:</label>
+        <EquipeSelect @bind-Value="PartidaDto.CdEquipeVisitante" @bind-Value:after="AtualizarEquipesDetalhes" />
+        <ValidationMessage For="() => PartidaDto.CdEquipeVisitante" class="text-danger" />
+    </div>
+</div>
+
+<div class="mb-3">
+    <label class="form-label">Data e Hora da Partida:</label>
+    <InputDate Type="InputDateType.DateTimeLocal" @bind-Value="PartidaDto.DtPartida" class="form-control" />
+    <ValidationMessage For="() => PartidaDto.DtPartida" class="text-danger" />
+</div>
+
+<div class="card mb-3 p-3 bg-light">
+    <h5>Placar Principal</h5>
+    <div class="row">
+        <div class="col-md-6 mb-2">
+            <label class="form-label">Gols Mandante:</label>
+            <InputNumber @bind-Value="PartidaDto.NrGolsMandante" class="form-control" />
+        </div>
+        <div class="col-md-6 mb-2">
+            <label class="form-label">Gols Visitante:</label>
+            <InputNumber @bind-Value="PartidaDto.NrGolsVisitante" class="form-control" />
+        </div>
+    </div>
+</div>
+
+<div class="mb-3 form-check form-switch">
+    <InputCheckbox id="flprorrogacao" @bind-Value="PartidaDto.FlHouveProrrogacao" class="form-check-input" />
+    <label for="flprorrogacao" class="form-check-label">Houve Prorrogação?</label>
+</div>
+
+@if (PartidaDto.FlHouveProrrogacao)
+{
+    <div class="card mb-3 p-3 border-info">
+        <h5>Placar da Prorrogação</h5>
+        <div class="row">
+            <div class="col-md-6">
+                <label class="form-label">Gols Mandante (Pro):</label>
+                <InputNumber @bind-Value="PartidaDto.NrGolsProrrogacaoMandante" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Gols Visitante (Pro):</label>
+                <InputNumber @bind-Value="PartidaDto.NrGolsProrrogacaoVisitante" class="form-control" />
+            </div>
+        </div>
+    </div>
+}
+
+<div class="mb-3 form-check form-switch">
+    <InputCheckbox id="flpenaltis" @bind-Value="PartidaDto.FlHouvePenaltis" class="form-check-input" />
+    <label for="flpenaltis" class="form-check-label">Houve Pênaltis?</label>
+</div>
+
+@if (PartidaDto.FlHouvePenaltis)
+{
+    <div class="card mb-3 p-3 border-warning">
+        <h5>Disputa de Pênaltis</h5>
+        <div class="row">
+            <div class="col-md-6">
+                <label class="form-label">Pênaltis Convertidos Mandante:</label>
+                <InputNumber @bind-Value="PartidaDto.NrPenaltisMandante" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Pênaltis Convertidos Visitante:</label>
+                <InputNumber @bind-Value="PartidaDto.NrPenaltisVisitante" class="form-control" />
+            </div>
+        </div>
+    </div>
+}
+
+<div class="mb-3 form-check">
+    <InputCheckbox id="flencerrada" @bind-Value="PartidaDto.FlEncerrada" class="form-check-input" />
+    <label for="flencerrada" class="form-check-label text-bold">Partida Encerrada</label>
+</div>
+
+@* --- SEÇÃO DAS ESTATÍSTICAS DETALHADAS (MANDANTE E VISITANTE) --- *@
+@if (MandanteDetalhe != null && VisitanteDetalhe != null)
+{
+    <div class="card border-secondary mt-4 mb-3">
+        <div class="card-header bg-secondary text-white">
+            <h5 class="mb-0">Estatísticas Coletivas da Partida</h5>
+        </div>
+        <div class="card-body">
+            <div class="row text-center font-weight-bold mb-2">
+                <div class="col-md-5">Mandante</div>
+                <div class="col-md-2">Métrica</div>
+                <div class="col-md-5">Visitante</div>
+            </div>
+
+            @* Posse de Bola *@
+            <div class="row mb-3 align-items-center">
+                <div class="col-md-5">
+                    <div class="input-group">
+                        <InputNumber @bind-Value="MandanteDetalhe.PcPosse" class="form-control text-center" />
+                        <span class="input-group-text">%</span>
+                    </div>
+                    <ValidationMessage For="() => MandanteDetalhe.PcPosse" class="text-danger" />
+                </div>
+                <div class="col-md-2 text-center"><label class="col-form-label">Posse de Bola</label></div>
+                <div class="col-md-5">
+                    <div class="input-group">
+                        <InputNumber @bind-Value="VisitanteDetalhe.PcPosse" class="form-control text-center" />
+                        <span class="input-group-text">%</span>
+                    </div>
+                    <ValidationMessage For="() => VisitanteDetalhe.PcPosse" class="text-danger" />
+                </div>
+            </div>
+
+            @* Chutes / Finalizações *@
+            <div class="row mb-3 align-items-center">
+                <div class="col-md-5">
+                    <div class="row">
+                        <div class="col-6">
+                            <small class="text-muted d-block text-center">Totais</small>
+                            <InputNumber @bind-Value="MandanteDetalhe.NrChutes" class="form-control text-center" />
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted d-block text-center">No Gol</small>
+                            <InputNumber @bind-Value="MandanteDetalhe.NrChutesGol" class="form-control text-center" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2 text-center"><label class="col-form-label">Finalizações</label></div>
+                <div class="col-md-5">
+                    <div class="row">
+                        <div class="col-6">
+                            <small class="text-muted d-block text-center">Totais</small>
+                            <InputNumber @bind-Value="VisitanteDetalhe.NrChutes" class="form-control text-center" />
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted d-block text-center">No Gol</small>
+                            <InputNumber @bind-Value="VisitanteDetalhe.NrChutesGol" class="form-control text-center" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @* Faltas *@
+            <div class="row mb-3 align-items-center">
+                <div class="col-md-5">
+                    <InputNumber @bind-Value="MandanteDetalhe.NrFaltas" class="form-control text-center" />
+                </div>
+                <div class="col-md-2 text-center"><label class="col-form-label">Faltas</label></div>
+                <div class="col-md-5">
+                    <InputNumber @bind-Value="VisitanteDetalhe.NrFaltas" class="form-control text-center" />
+                </div>
+            </div>
+
+            @* Escanteios *@
+            <div class="row mb-3 align-items-center">
+                <div class="col-md-5">
+                    <InputNumber @bind-Value="MandanteDetalhe.NrEscanteios" class="form-control text-center" />
+                </div>
+                <div class="col-md-2 text-center"><label class="col-form-label">Escanteios</label></div>
+                <div class="col-md-5">
+                    <InputNumber @bind-Value="VisitanteDetalhe.NrEscanteios" class="form-control text-center" />
+                </div>
+            </div>
+
+            @* Impedimentos *@
+            <div class="row mb-3 align-items-center">
+                <div class="col-md-5">
+                    <InputNumber @bind-Value="MandanteDetalhe.NrImpedimentos" class="form-control text-center" />
+                </div>
+                <div class="col-md-2 text-center"><label class="col-form-label">Impedimentos</label></div>
+                <div class="col-md-5">
+                    <InputNumber @bind-Value="VisitanteDetalhe.NrImpedimentos" class="form-control text-center" />
+                </div>
+            </div>
+
+            @* Cartões (Amarelo / Vermelho) *@
+            <div class="row mb-3 align-items-center">
+                <div class="col-md-5">
+                    <div class="row">
+                        <div class="col-6">
+                            <small class="text-warning d-block text-center">Amarelos</small>
+                            <InputNumber @bind-Value="MandanteDetalhe.NrCartaoAmarelo" class="form-control text-center" />
+                        </div>
+                        <div class="col-6">
+                            <small class="text-danger d-block text-center">Vermelhos</small>
+                            <InputNumber @bind-Value="MandanteDetalhe.NrCartaoVermelho" class="form-control text-center" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-2 text-center"><label class="col-form-label">Cartões</label></div>
+                <div class="col-md-5">
+                    <div class="row">
+                        <div class="col-6">
+                            <small class="text-warning d-block text-center">Amarelos</small>
+                            <InputNumber @bind-Value="VisitanteDetalhe.NrCartaoAmarelo" class="form-control text-center" />
+                        </div>
+                        <div class="col-6">
+                            <small class="text-danger d-block text-center">Vermelhos</small>
+                            <InputNumber @bind-Value="VisitanteDetalhe.NrCartaoVermelho" class="form-control text-center" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public PartidaDto PartidaDto { get; set; } = default!;
+
+    // Propriedades calculadas para facilitar o Blazor a fazer o binding bidirecional (@bind-Value) direto no item certo
+    private PartidaDetalheDto? MandanteDetalhe => PartidaDto?.Detalhes?.FirstOrDefault(d => d.CdEquipe == PartidaDto.CdEquipeMandante && PartidaDto.CdEquipeMandante > 0);
+    private PartidaDetalheDto? VisitanteDetalhe => PartidaDto?.Detalhes?.FirstOrDefault(d => d.CdEquipe == PartidaDto.CdEquipeVisitante && PartidaDto.CdEquipeVisitante > 0);
+
+    protected override void OnParametersSet()
+    {
+        AtualizarEquipesDetalhes();
+    }
+
+    private void AtualizarEquipesDetalhes()
+    {
+        if (PartidaDto == null) return;
+
+        PartidaDto.Detalhes ??= new List<PartidaDetalheDto>();
+
+        // Remove itens antigos ou inválidos que perderam sentido se o usuário alterou a equipe no select
+        PartidaDto.Detalhes.RemoveAll(d => d.CdEquipe != PartidaDto.CdEquipeMandante && d.CdEquipe != PartidaDto.CdEquipeVisitante);
+
+        // Garante e inicializa o item do Mandante
+        if (PartidaDto.CdEquipeMandante > 0 && !PartidaDto.Detalhes.Any(d => d.CdEquipe == PartidaDto.CdEquipeMandante))
+        {
+            PartidaDto.Detalhes.Add(new PartidaDetalheDto { CdEquipe = PartidaDto.CdEquipeMandante });
+        }
+
+        // Garante e inicializa o item do Visitante
+        if (PartidaDto.CdEquipeVisitante > 0 && !PartidaDto.Detalhes.Any(d => d.CdEquipe == PartidaDto.CdEquipeVisitante))
+        {
+            PartidaDto.Detalhes.Add(new PartidaDetalheDto { CdEquipe = PartidaDto.CdEquipeVisitante });
+        }
+    }
+}

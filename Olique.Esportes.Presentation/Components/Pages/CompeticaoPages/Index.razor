@@ -1,0 +1,68 @@
+﻿@page "/competicao"
+
+@inject ICompeticaoService CompeticaoService
+
+<PageTitle>Index - Competições</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="competicao/create">Create New</a>
+</p>
+
+<div class="row mb-3">
+    <div class="col-md-4">
+        <input class="form-control"
+               placeholder="Pesquisar competição..."
+               @bind="filtro"
+               @bind:event="oninput" />
+    </div>
+</div>
+
+<QuickGrid Class="table" Items="CompeticoesFiltradas.AsQueryable()" Pagination="pagination">
+    <PropertyColumn Property="comp => comp.NmCompeticao" Title="Competição" Sortable="true" />
+    <PropertyColumn Property="comp => comp.Esporte!.NmEsporte" Title="Esporte" Sortable="true" />
+    <PropertyColumn Property="comp => comp.TipoEquipe!.NmTipoEquipe" Title="Tipo de Equipe" Sortable="true" />
+
+    <TemplateColumn Title="País" Context="comp" Sortable="true">
+        @(comp.Pais?.NmPais ?? "Internacional")
+    </TemplateColumn>
+
+    <TemplateColumn Title="Subdivisão" Context="comp" Sortable="true">
+        @(comp.SubDivisaoPais?.NmSubDivisao ?? "-")
+    </TemplateColumn>
+
+    <TemplateColumn Title="Status" Context="comp">
+        @(comp.FlAtivo ? "Sim" : "Não")
+    </TemplateColumn>
+
+    <TemplateColumn Context="comp">
+        <a href="@($"competicao/edit/{comp.CdCompeticao}")">Edit</a> |
+        <a href="@($"competicao/details?cdcompeticao={comp.CdCompeticao}")">Details</a> |
+        <a href="@($"competicao/delete?cdcompeticao={comp.CdCompeticao}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+<Paginator State="pagination" />
+
+@code {
+    private List<CompeticaoDto> competicaoDto = [];
+    private string filtro = "";
+
+    private PaginationState pagination = new PaginationState
+    {
+        ItemsPerPage = 10
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        competicaoDto = (await CompeticaoService.ObterTodosAsync()).ToList();
+    }
+
+    private IEnumerable<CompeticaoDto> CompeticoesFiltradas =>
+        competicaoDto.Where(c =>
+            string.IsNullOrWhiteSpace(filtro) ||
+            c.NmCompeticao.Contains(filtro, StringComparison.OrdinalIgnoreCase) ||
+            (c.Pais != null && c.Pais.NmPais.Contains(filtro, StringComparison.OrdinalIgnoreCase))
+        );
+}

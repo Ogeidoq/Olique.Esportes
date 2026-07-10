@@ -1,0 +1,51 @@
+﻿@page "/subdivisaopais/details"
+
+@inject ISubDivisaoPaisService SubDivisaoPaisService
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>SubDivisao País</h2>
+    <hr />
+    @if (SubdivisaopaisDto is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">País:</dt>
+            <dd class="col-sm-10">@SubdivisaopaisDto.Pais.NmPais</dd>
+            <dt class="col-sm-2">Nome SubDivisao:</dt>
+            <dd class="col-sm-10">@SubdivisaopaisDto.NmSubDivisao</dd>
+            <dt class="col-sm-2">Sigla da SubDivisao</dt>
+            <dd class="col-sm-10">@SubdivisaopaisDto.SgSubDivisao</dd>
+            <dt class="col-sm-2">Tipo de SubDivisão:</dt>
+            <dd class="col-sm-10">@SubdivisaopaisDto.TipoSubDivisao.NmTipoSubDivisao</dd>
+            <dt class="col-sm-2">Status:</dt>
+            <dd class="col-sm-10">@(SubdivisaopaisDto.FlAtivo ? "Sim" : "Não")</dd>
+        </dl>
+        <div>
+            <a href="@($"/subdivisaopais/edit?cdsubdivisaopais={SubdivisaopaisDto.CdSubDivisaoPais}")">Edit</a> |
+            <a href="@($"/subdivisaopais")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private SubDivisaoPaisDto? SubdivisaopaisDto;
+
+    [SupplyParameterFromQuery]
+    private int CdSubDivisaoPais { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        SubdivisaopaisDto = await SubDivisaoPaisService.ObterPorIdAsync(CdSubDivisaoPais);
+
+        if (SubdivisaopaisDto is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+}

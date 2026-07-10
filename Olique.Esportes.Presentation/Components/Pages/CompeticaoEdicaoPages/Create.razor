@@ -1,0 +1,49 @@
+﻿@page "/competicao-edicao/create"
+
+@inject ICompeticaoEdicaoService CompeticaoEdicaoService
+
+<PageTitle>Create - Edição de Competição</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Edição de Competição</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="CompeticaoEdicaoDto" OnValidSubmit="AddEdicao" FormName="create" Enhance>
+            
+            <CompeticaoEdicaoFormComponent CompeticaoEdicaoDto="CompeticaoEdicaoDto" />
+
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/competicao-edicao">Back to List</a>
+</div>
+
+@code {
+    private CompeticaoEdicaoDto CompeticaoEdicaoDto { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        CompeticaoEdicaoDto ??= new();
+    }
+
+    private async Task AddEdicao()
+    {
+        try
+        {
+            await CompeticaoEdicaoService.AdicionarAsync(CompeticaoEdicaoDto);
+
+            NotificationService.Success("Edição cadastrada com sucesso.");
+
+            NavigationManager.NavigateTo("/competicao-edicao");
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Error(ex.Message);
+        }
+    }
+}

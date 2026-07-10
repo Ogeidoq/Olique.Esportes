@@ -1,0 +1,64 @@
+﻿@page "/equipe/edit/{id:int}"
+
+@inject IEquipeService EquipeService
+
+<PageTitle>Edit - Equipe</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>Equipe</h2>
+<hr />
+@if (EquipeDto is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="EquipeDto" OnValidSubmit="UpdateEquipe">
+
+                <EquipeFormComponent EquipeDto="EquipeDto" />
+
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/equipe">Back to List</a>
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private EquipeDto EquipeDto { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        EquipeDto ??= (await EquipeService.ObterPorIdAsync(Id))!;
+
+        if (EquipeDto is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    private async Task UpdateEquipe()
+    {
+        try
+        {
+            await EquipeService.AtualizarAsync(EquipeDto);
+
+            NotificationService.Success("Equipe atualizada com sucesso.");
+
+            NavigationManager.NavigateTo("/equipe");
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Error(ex.Message);
+        }
+    }
+}

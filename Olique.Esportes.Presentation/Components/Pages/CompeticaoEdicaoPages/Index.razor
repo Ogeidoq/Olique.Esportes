@@ -1,0 +1,61 @@
+﻿@page "/competicao-edicao"
+
+@inject ICompeticaoEdicaoService CompeticaoEdicaoService
+
+<PageTitle>Index - Edições de Competição</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="competicao-edicao/create">Create New</a>
+</p>
+
+<div class="row mb-3">
+    <div class="col-md-4">
+        <input class="form-control"
+               placeholder="Pesquisar edição..."
+               @bind="filtro"
+               @bind:event="oninput" />
+    </div>
+</div>
+
+<QuickGrid Class="table" Items="EdicoesFiltradas.AsQueryable()" Pagination="pagination">
+    <PropertyColumn Property="ed => ed.NmEdicao" Title="Edição" Sortable="true" />
+    <PropertyColumn Property="ed => ed.NmCompeticao" Title="Competição" Sortable="true" />
+    <PropertyColumn Property="ed => ed.DtInicio" Title="Início" Format="dd/MM/yyyy" Sortable="true" />
+    <PropertyColumn Property="ed => ed.DtFim" Title="Fim" Format="dd/MM/yyyy" Sortable="true" />
+
+    <TemplateColumn Title="Encerrado" Context="ed">
+        @(ed.FlEncerrado ? "Sim" : "Não")
+    </TemplateColumn>
+
+    <TemplateColumn Context="ed">
+        <a href="@($"competicao-edicao/edit/{ed.CdCompeticaoEdicao}")">Edit</a> |
+        <a href="@($"competicao-edicao/details?cdcompeticaoedicao={ed.CdCompeticaoEdicao}")">Details</a> |
+        <a href="@($"competicao-edicao/delete?cdcompeticaoedicao={ed.CdCompeticaoEdicao}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+<Paginator State="pagination" />
+
+@code {
+    private List<CompeticaoEdicaoDto> edicoesDto = [];
+    private string filtro = "";
+
+    private PaginationState pagination = new PaginationState
+    {
+        ItemsPerPage = 10
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        edicoesDto = (await CompeticaoEdicaoService.ObterTodosAsync()).ToList();
+    }
+
+    private IEnumerable<CompeticaoEdicaoDto> EdicoesFiltradas =>
+        edicoesDto.Where(e =>
+            string.IsNullOrWhiteSpace(filtro) ||
+            e.NmEdicao.Contains(filtro, StringComparison.OrdinalIgnoreCase) ||
+            e.NmCompeticao.Contains(filtro, StringComparison.OrdinalIgnoreCase) 
+        );
+}

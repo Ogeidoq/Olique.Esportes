@@ -1,0 +1,49 @@
+﻿@page "/competicao/create"
+
+@inject ICompeticaoService CompeticaoService
+
+<PageTitle>Create - Competicao</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Competição</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="CompeticaoDto" OnValidSubmit="AddCompeticao" FormName="create" Enhance>
+            
+            <CompeticaoFormComponent CompeticaoDto="CompeticaoDto" />
+
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/competicao">Back to List</a>
+</div>
+
+@code {
+    private CompeticaoDto CompeticaoDto { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        CompeticaoDto ??= new();
+    }
+
+    private async Task AddCompeticao()
+    {
+        try
+        {
+            await CompeticaoService.AdicionarAsync(CompeticaoDto);
+
+            NotificationService.Success("Competição cadastrada com sucesso.");
+
+            NavigationManager.NavigateTo("/competicao");
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Error(ex.Message);
+        }
+    }
+}

@@ -1,0 +1,61 @@
+﻿@page "/subdivisaopais/create"
+
+@inject ISubDivisaoPaisService SubDivisaoPaisService
+@inject IPaisService PaisService
+@inject ITipoSubDivisaoService TipoSubDivisaoService
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>SubDivisao País</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="SubDivisaoPaisDto" OnValidSubmit="AddSubDivisaoPais" FormName="create" Enhance>
+            
+            <SubDivisaoPaisForm SubDivisaoPaisDto="SubDivisaoPaisDto" />
+
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/subdivisaopais">Back to List</a>
+</div>
+
+@code {
+    private SubDivisaoPaisDto SubDivisaoPaisDto { get; set; } = default!;
+
+    private List<PaisDto> PaisesDto { get; set; } = new();
+
+    private List<TipoSubDivisaoDto> TipoSubDivisaoDto { get; set; } = new();
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        SubDivisaoPaisDto ??= new();
+        PaisesDto ??= new();
+        TipoSubDivisaoDto ??= new();
+
+        PaisesDto = (await PaisService.ObterTodosAsync()).ToList();
+        TipoSubDivisaoDto = (await TipoSubDivisaoService.ObterTodosAsync()).ToList();
+    }
+
+    private async Task AddSubDivisaoPais()
+    {
+        try
+        {
+            await SubDivisaoPaisService.AdicionarAsync(SubDivisaoPaisDto);
+
+            NotificationService.Success("Sub divisão cadastrado com sucesso.");
+
+            NavigationManager.NavigateTo("/subdivisaopais");
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Error(ex.Message);
+        }
+    }
+}

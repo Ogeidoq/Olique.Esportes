@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Olique.Esportes.Application\Olique.Esportes.Application.csproj" />
+    <ProjectReference Include="..\Olique.Esportes.Domain\Olique.Esportes.Domain.csproj" />
+    <ProjectReference Include="..\Olique.Esportes.Infrastructure\Olique.Esportes.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

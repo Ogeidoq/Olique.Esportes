@@ -1,0 +1,63 @@
+﻿@page "/esportes"
+
+@inject IEsporteService EsporteService
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="esportes/create">Create New</a>
+</p>
+
+<div class="row mb-3">
+    <div class="col-md-4">
+        <input class="form-control"
+               placeholder="Pesquisar esporte..."
+               @bind="filtro"
+               @bind:event="oninput" />
+    </div>
+</div>
+
+<QuickGrid Class="table"
+           Items="EsportesFiltrados.AsQueryable()"
+           Pagination="pagination">
+
+    <PropertyColumn Property="esporte => esporte.NmEsporte"
+                    Title="Esporte"
+                    Sortable="true" />
+
+    <TemplateColumn Title="Status" Context="esporte">
+        @(esporte.FlAtivo ? "Sim" : "Não")
+    </TemplateColumn>
+
+    <TemplateColumn Context="esporte">
+        <a href="@($"esportes/edit?cdesporte={esporte.CdEsporte}")">Edit</a> |
+        <a href="@($"esportes/details?cdesporte={esporte.CdEsporte}")">Details</a> |
+        <a href="@($"esportes/delete?cdesporte={esporte.CdEsporte}")">Delete</a>
+    </TemplateColumn>
+
+</QuickGrid>
+
+<Paginator State="pagination" />
+
+@code {
+    private List<EsporteDto> esportes = [];
+    private string filtro = "";
+
+    private PaginationState pagination = new PaginationState
+    {
+        ItemsPerPage = 10
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        esportes = (await EsporteService.ObterTodosAsync()).ToList();
+    }
+
+    private IEnumerable<EsporteDto> EsportesFiltrados =>
+        esportes.Where(e =>
+            string.IsNullOrWhiteSpace(filtro) ||
+            e.NmEsporte.Contains(filtro, StringComparison.OrdinalIgnoreCase)
+        );
+}

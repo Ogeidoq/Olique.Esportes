@@ -1,0 +1,62 @@
+﻿@page "/partida/edit/{id:int}"
+
+@inject IPartidaService PartidaService
+
+<PageTitle>Edit - Partida</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>Partida</h2>
+<hr />
+@if (PartidaDto is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-6">
+            <EditForm method="post" Model="PartidaDto" OnValidSubmit="UpdatePartida">
+
+                <PartidaFormComponent PartidaDto="PartidaDto" />
+
+                <button type="submit" class="btn btn-primary mt-3">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div class="mt-3">
+    <a href="/partida">Back to List</a>
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private PartidaDto PartidaDto { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        PartidaDto ??= (await PartidaService.ObterPorIdAsync(Id))!;
+
+        if (PartidaDto is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    private async Task UpdatePartida()
+    {
+        try
+        {
+            await PartidaService.AtualizarAsync(PartidaDto);
+            NotificationService.Success("Partida atualizada com sucesso.");
+            NavigationManager.NavigateTo("/partida");
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Error(ex.Message);
+        }
+    }
+}

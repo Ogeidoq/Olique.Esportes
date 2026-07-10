@@ -1,0 +1,58 @@
+﻿@page "/pais"
+
+@inject IPaisService PaisService
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="pais/create">Create New</a>
+</p>
+
+<div class="row mb-3">
+    <div class="col-md-4">
+        <input class="form-control"
+               placeholder="Pesquisar país..."
+               @bind="filtro"
+               @bind:event="oninput" />
+    </div>
+</div>
+
+<QuickGrid Class="table" Items="PaisesFiltrados.AsQueryable()" Pagination="pagination">
+    <PropertyColumn Property="pais => pais.NmPais" Title="País" Sortable="true" />
+    <PropertyColumn Property="pais => pais.SgPais" Title="Sigla" Sortable="true" />
+    <TemplateColumn Title="Status" Context="pais">
+        @(pais.FlAtivo ? "Sim" : "Não")
+    </TemplateColumn>
+
+    <TemplateColumn Context="pais">
+        <a href="@($"pais/edit?cdpais={pais.CdPais}")">Edit</a> |
+        <a href="@($"pais/details?cdpais={pais.CdPais}")">Details</a> |
+        <a href="@($"pais/delete?cdpais={pais.CdPais}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+<Paginator State="pagination" />
+
+@code {
+    private List<PaisDto> paises = [];
+    private string filtro = "";
+
+    private PaginationState pagination = new PaginationState
+    {
+        ItemsPerPage = 10
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        paises = (await PaisService.ObterTodosAsync()).ToList();
+    }
+
+    private IEnumerable<PaisDto> PaisesFiltrados =>
+    paises.Where(p =>
+        string.IsNullOrWhiteSpace(filtro) ||
+        p.NmPais.Contains(filtro, StringComparison.OrdinalIgnoreCase) ||
+        p.SgPais.Contains(filtro, StringComparison.OrdinalIgnoreCase)
+    );
+}

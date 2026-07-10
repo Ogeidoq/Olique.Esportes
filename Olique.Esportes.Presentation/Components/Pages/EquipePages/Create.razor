@@ -1,0 +1,49 @@
+﻿@page "/equipe/create"
+
+@inject IEquipeService EquipeService
+
+<PageTitle>Create - Equipe</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Equipe</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="EquipeDto" OnValidSubmit="AddEquipe" FormName="create" Enhance>
+            
+            <EquipeFormComponent EquipeDto="EquipeDto" />
+
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/equipe">Back to List</a>
+</div>
+
+@code {
+    private EquipeDto EquipeDto { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        EquipeDto ??= new();
+    }
+
+    private async Task AddEquipe()
+    {
+        try
+        {
+            await EquipeService.AdicionarAsync(EquipeDto);
+
+            NotificationService.Success("Equipe cadastrada com sucesso.");
+
+            NavigationManager.NavigateTo("/equipe");
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Error(ex.Message);
+        }
+    }
+}

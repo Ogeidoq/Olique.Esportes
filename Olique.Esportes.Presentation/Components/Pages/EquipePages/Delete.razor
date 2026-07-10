@@ -1,0 +1,86 @@
+﻿@page "/equipe/delete"
+
+@inject IEquipeService EquipeService
+
+<PageTitle>Delete - Equipe</PageTitle>
+
+<h1>Delete</h1>
+
+<p>Tem certeza de que deseja excluir este registro?</p>
+<div>
+    <h2>Equipe</h2>
+    <hr />
+    @if (EquipeDto is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else
+    {
+        <dl class="row">
+            <dt class="col-sm-3">Nome da Equipe:</dt>
+            <dd class="col-sm-9">@EquipeDto.NmEquipe</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-3">Sigla:</dt>
+            <dd class="col-sm-9">@EquipeDto.SgEquipe</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-3">Tipo de Equipe:</dt>
+            <dd class="col-sm-9">@EquipeDto.TipoEquipe!.NmTipoEquipe</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-3">País:</dt>
+            <dd class="col-sm-9">@EquipeDto.Pais!.NmPais</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-3">Subdivisão:</dt>
+            <dd class="col-sm-9">@EquipeDto.SubDivisaoPais?.NmSubDivisao</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-3">Fundação:</dt>
+            <dd class="col-sm-9">@EquipeDto.DtFundacao?.ToString("dd/MM/yyyy")</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-3">Status:</dt>
+            <dd class="col-sm-9">@(EquipeDto.FlAtivo ? "Ativo" : "Inativo")</dd>
+        </dl>
+
+        <EditForm method="post" Model="EquipeDto" OnValidSubmit="DeleteEquipe" FormName="delete" Enhance>
+            <button type="submit" class="btn btn-danger" disabled="@(EquipeDto is null)">Delete</button> |
+            <a href="/equipe">Back to List</a>
+        </EditForm>
+    }
+</div>
+
+@code {
+    private EquipeDto? EquipeDto;
+
+    [SupplyParameterFromQuery]
+    private int CdEquipe { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        EquipeDto = await EquipeService.ObterPorIdAsync(CdEquipe);
+
+        if (EquipeDto is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    private async Task DeleteEquipe()
+    {
+        try
+        {
+            await EquipeService.ExcluirAsync(CdEquipe);
+
+            NotificationService.Success("Equipe removida com sucesso.");
+
+            NavigationManager.NavigateTo("/equipe");
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Error(ex.Message);
+        }
+    }
+}

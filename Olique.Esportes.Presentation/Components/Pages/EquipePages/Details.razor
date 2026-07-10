@@ -1,0 +1,63 @@
+﻿@page "/equipe/details"
+
+@inject IEquipeService EquipeService
+
+<PageTitle>Details - Equipe</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Equipe</h2>
+    <hr />
+    @if (EquipeDto is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else
+    {
+        <dl class="row">
+            <dt class="col-sm-3">Nome da Equipe:</dt>
+            <dd class="col-sm-9">@EquipeDto.NmEquipe</dd>
+
+            <dt class="col-sm-3">Sigla:</dt>
+            <dd class="col-sm-9">@EquipeDto.SgEquipe</dd>
+
+            <dt class="col-sm-3">Tipo de Equipe:</dt>
+            <dd class="col-sm-9">@EquipeDto.TipoEquipe?.NmTipoEquipe</dd>
+
+            <dt class="col-sm-3">País:</dt>
+            <dd class="col-sm-9">@EquipeDto.Pais?.NmPais</dd>
+
+            <dt class="col-sm-3">Subdivisão:</dt>
+            <dd class="col-sm-9">@EquipeDto.SubDivisaoPais?.NmSubDivisao</dd>
+
+            <dt class="col-sm-3">Fundação:</dt>
+            <dd class="col-sm-9">@EquipeDto.DtFundacao?.ToString("dd/MM/yyyy")</dd>
+
+            <dt class="col-sm-3">Status:</dt>
+            <dd class="col-sm-9">@(EquipeDto.FlAtivo ? "Sim" : "Não")</dd>
+
+        </dl>
+        <div>
+            <a href="@($"/equipe/edit/{EquipeDto.CdEquipe}")">Edit</a> |
+            <a href="/equipe">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private EquipeDto? EquipeDto;
+
+    [SupplyParameterFromQuery]
+    private int CdEquipe { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        EquipeDto = await EquipeService.ObterPorIdAsync(CdEquipe);
+
+        if (EquipeDto is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+}

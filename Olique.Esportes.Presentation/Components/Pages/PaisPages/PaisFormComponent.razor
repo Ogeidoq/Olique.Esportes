@@ -1,0 +1,26 @@
+﻿<DataAnnotationsValidator />
+<ValidationSummary class="text-danger" role="alert" />
+<div class="mb-3">
+    <span class="text-danger">*</span>
+    <label for="nmpais" class="form-label">País:</label>
+    <InputText id="nmpais" @bind-Value="PaisDto.NmPais" class="form-control" aria-required="true" />
+    <ValidationMessage For="() => PaisDto.NmPais" class="text-danger" />
+</div>
+<div class="mb-3">
+    <span class="text-danger">*</span>
+    <label for="sgpais" class="form-label">Sigla:</label>
+    <InputText id="sgpais" @bind-Value="PaisDto.SgPais" class="form-control text-uppercase" maxlength="3" aria-required="true" />
+    <ValidationMessage For="() => PaisDto.SgPais" class="text-danger" />
+</div>
+<div class="mb-3">
+    <span class="text-danger">*</span>
+    <label for="flativo" class="form-label">Status:</label>
+    <InputCheckbox id="flativo" @bind-Value="PaisDto.FlAtivo" class="form-check-input" aria-required="true" />
+    <ValidationMessage For="() => PaisDto.FlAtivo" class="text-danger" />
+</div>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public PaisDto PaisDto { get; set; } = default!;
+}

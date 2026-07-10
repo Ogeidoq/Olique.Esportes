@@ -1,0 +1,77 @@
+﻿@page "/subdivisaopais/delete"
+
+@inject ISubDivisaoPaisService SubDivisaoPaisService
+
+<PageTitle>Delete</PageTitle>
+
+<h1>Delete</h1>
+
+<p>Tem certeza de que deseja excluir este registro?</p>
+<div>
+    <h2>SubDivisao País</h2>
+    <hr />
+    @if (SubDivisaoPaisDto is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">País:</dt>
+            <dd class="col-sm-10">@SubDivisaoPaisDto.Pais!.NmPais</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">Nome SubDivisao:</dt>
+            <dd class="col-sm-10">@SubDivisaoPaisDto.NmSubDivisao</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">Sigla da SubDivisao:</dt>
+            <dd class="col-sm-10">@SubDivisaoPaisDto.SgSubDivisao</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">Tipo de SubDivisao:</dt>
+            <dd class="col-sm-10">@SubDivisaoPaisDto.TipoSubDivisao!.NmTipoSubDivisao</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">Status:</dt>
+            <dd class="col-sm-10">@SubDivisaoPaisDto.FlAtivo</dd>
+        </dl>
+        <EditForm method="post" Model="SubDivisaoPaisDto" OnValidSubmit="DeleteSubDivisaoPais" FormName="delete" Enhance>
+            <button type="submit" class="btn btn-danger" disabled="@(SubDivisaoPaisDto is null)">Delete</button> |
+            <a href="/subdivisaopais">Back to List</a>
+        </EditForm>
+    }
+</div>
+
+@code {
+    private SubDivisaoPaisDto? SubDivisaoPaisDto;
+
+    [SupplyParameterFromQuery]
+    private int CdSubDivisaoPais { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        SubDivisaoPaisDto = await SubDivisaoPaisService.ObterPorIdAsync(CdSubDivisaoPais);
+
+        if (SubDivisaoPaisDto is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    private async Task DeleteSubDivisaoPais()
+    {
+        try
+        {
+            await SubDivisaoPaisService.ExcluirAsync(CdSubDivisaoPais); ;
+
+            NotificationService.Success("Sub divisão removido com sucesso.");
+
+            NavigationManager.NavigateTo("/subdivisaopais");
+        }
+        catch (Exception ex)
+        {
+            NotificationService.Error(ex.Message);
+        }
+    }
+}

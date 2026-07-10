@@ -1,0 +1,17 @@
+﻿<DataAnnotationsValidator />
+<ValidationSummary class="text-danger" role="alert" />
+
+<div class="mb-3">
+    <span class="text-danger">*</span>
+    <label class="form-label">Tipo de Equipe:</label>
+    <InputText @bind-Value="TipoEquipeDto.NmTipoEquipe"
+               class="form-control"
+               aria-required="true" />
+    <ValidationMessage For="() => TipoEquipeDto.NmTipoEquipe" class="text-danger" />
+</div>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public TipoEquipeDto TipoEquipeDto { get; set; } = default!;
+}

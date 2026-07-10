@@ -1,0 +1,55 @@
+﻿@inject IEquipeService EquipeService
+
+<select class="form-select"
+        value="@Value"
+        @onchange="OnChange">
+
+    <option value="0">@Placeholder</option>
+
+    @foreach (var equipe in Equipes)
+    {
+        <option value="@equipe.CdEquipe">
+            @equipe.NmEquipe
+            @if (!string.IsNullOrWhiteSpace(equipe.SgEquipe))
+            {
+                <text> (@equipe.SgEquipe)</text>
+            }
+        </option>
+    }
+</select>
+
+@code {
+
+    [Parameter]
+    public int Value { get; set; }
+
+    [Parameter]
+    public EventCallback<int> ValueChanged { get; set; }
+
+    [Parameter]
+    public string Placeholder { get; set; } = "Selecione uma equipe";
+
+    private List<EquipeDto> Equipes { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        Equipes = (await EquipeService.ObterTodosAsync())
+            .Where(e => e.FlAtivo)
+            .OrderBy(e => e.NmEquipe)
+            .ToList();
+    }
+
+    private async Task OnChange(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var valor))
+        {
+            Value = valor;
+            await ValueChanged.InvokeAsync(valor);
+        }
+        else
+        {
+            Value = 0;
+            await ValueChanged.InvokeAsync(0);
+        }
+    }
+}

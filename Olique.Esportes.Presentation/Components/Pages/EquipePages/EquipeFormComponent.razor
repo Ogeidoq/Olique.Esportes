@@ -1,0 +1,81 @@
+﻿<DataAnnotationsValidator />
+<ValidationSummary class="text-danger" role="alert" />
+
+<div class="mb-3">
+    <span class="text-danger">*</span>
+    <label for="cdtipoequipe" class="form-label">Tipo de Equipe:</label>
+    
+    <TipoEquipeSelect @bind-Value="EquipeDto.CdTipoEquipe" />
+    
+    <ValidationMessage For="() => EquipeDto.CdTipoEquipe" class="text-danger" />
+</div>
+
+<div class="mb-3">
+    <span class="text-danger">*</span>
+    <label for="cdpais" class="form-label">País:</label>
+
+    @* Usamos o :after para interceptar a mudança de forma limpa *@
+    <PaisSelect @bind-Value="EquipeDto.CdPais" @bind-Value:after="OnPaisChanged" />
+
+    <ValidationMessage For="() => EquipeDto.CdPais" class="text-danger" />
+</div>
+
+<div class="mb-3">
+    <label for="cdsubdivisaopais" class="form-label">Subdivisão do País:</label>
+    
+    @* O combo só renderiza/habilita se houver um país selecionado válido *@
+    @if (EquipeDto.CdPais > 0)
+    {
+        <SubDivisaoPaisSelect @bind-Value="EquipeDto.CdSubDivisaoPais" CdPais="EquipeDto.CdPais" />
+    }
+    else
+    {
+        <select class="form-select" disabled>
+            <option>Selecione um país primeiro</option>
+        </select>
+    }
+    
+    <ValidationMessage For="() => EquipeDto.CdSubDivisaoPais" class="text-danger" />
+</div>
+
+<div class="mb-3">
+    <span class="text-danger">*</span>
+    <label for="nmequipe" class="form-label">Nome da Equipe:</label>
+    <InputText id="nmequipe" @bind-Value="EquipeDto.NmEquipe" class="form-control" aria-required="true" />
+    <ValidationMessage For="() => EquipeDto.NmEquipe" class="text-danger" />
+</div>
+
+<div class="mb-3">
+    <label for="sgequipe" class="form-label">Sigla da Equipe:</label>
+    <InputText id="sgequipe" @bind-Value="EquipeDto.SgEquipe" class="form-control" />
+    <ValidationMessage For="() => EquipeDto.SgEquipe" class="text-danger" />
+</div>
+
+<div class="mb-3">
+    <label for="dtfundacao" class="form-label">Data de Fundação:</label>
+    <InputDate id="dtfundacao" @bind-Value="EquipeDto.DtFundacao" class="form-control" />
+    <ValidationMessage For="() => EquipeDto.DtFundacao" class="text-danger" />
+</div>
+
+<div class="mb-3">
+    <span class="text-danger">*</span>
+    <label for="flativo" class="form-label">Status:</label>
+    <InputCheckbox id="flativo" @bind-Value="EquipeDto.FlAtivo" class="form-check-input" aria-required="true" />
+    <ValidationMessage For="() => EquipeDto.FlAtivo" class="text-danger" />
+</div>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public EquipeDto EquipeDto { get; set; } = default!;
+    
+    private void OnPaisChanged()
+    {
+        // EquipeDto.CdPais JÁ ESTÁ atualizado aqui graças ao @bind-Value
+        EquipeDto.CdSubDivisaoPais = null; // Limpa a subdivisão antiga
+
+        // No .NET 9, o StateHasChanged costuma ser disparado automaticamente
+        // após eventos de ciclo de binding, mas mantê-lo explicitamente garante a reatividade do @if
+        StateHasChanged();
+    }
+}
